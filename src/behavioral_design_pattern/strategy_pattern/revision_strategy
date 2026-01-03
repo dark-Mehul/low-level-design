@@ -1,0 +1,64 @@
+Why this code passes the "SDE-2 Bar"
+Self-Documenting: BipedalWalk tells me exactly what the algorithm does. NormalWalk requires guessing.
+
+Runtime Polymorphism: The setFlyBehavior method shows you understand that requirements change while the application is running (e.g., a game state change).
+
+Clean Abstraction: The WarRobot doesn't know how to fly; it just asks the strategy to do it.
+<----------------xxxxxxxxx--------------->
+Question
+
+Your Revision Homework (For later)
+Since you mentioned you want to save the Payment System for revision, here is the prompt to keep in your notes. Try to solve this without looking at the Robot code when you are ready:
+
+Problem: "Design a Checkout system. The user can choose to pay via CreditCard, PayPal, or Bitcoin.
+
+CreditCard requires name and card number.
+
+PayPal requires email and password.
+
+The system should allow me to switch payment methods if one fails."
+
+<----------------------------some learning notes below---------------------------->
+This is a solid implementation of the Strategy Design Pattern.
+You have successfully decoupled the behaviors (Walking, Talking, Flying) from the entity (Robot).
+Here is an SDE-2 level breakdown of why this specific structure saves you from "Inheritance Hell" and how to talk about it in an interview.
+1. The Problem: "Class Explosion" (Why Inheritance Fails)You mentioned "deep nesting of inheritance."
+In technical interviews, we call this Class Explosion or the Combinatorial Explosion.
+Without your Strategy pattern, if you used pure inheritance to handle every combination of behaviors, your hierarchy would look like this:
+Robot
+    FlyingRobot
+        FlyingAndTalkingRobot
+        FlyingAndMuteRobot
+    WalkingRobot
+        WalkingAndTalkingRobot
+        WalkingAndMuteRobot
+    StationaryRobot ...
+The SDE-2 Insight:
+If you have 3 Walk types, 3 Talk types, and 3 Fly types:
+    Inheritance:
+        You might need $3 \times 3 \times 3 = 27$ different classes to cover all combinations.
+    Strategy (Composition):
+        You only need $3 + 3 + 3 = 9$ classes (the strategies) plus 1 Robot class.By using Composition (Robot has-a WalkBehavior),
+        you flatten the hierarchy completely.
+2. SDE-2 Critique of Your CodeYour code works perfectly, but to push it to an SDE-2 level,
+we need to refine the naming conventions and add dynamic capability.
+A. Naming Conventions (Readability)In your code:
+    interface WalkableRobot { ... }Critique:
+        The name WalkableRobot sounds like a type of robot (an entity), but it is actually a behavior (an action).
+    Fix: Rename interfaces to reflect what they do, not what they are.WalkableRobot -> WalkBehavior or WalkStrategyNormalWalk -> FastWalkStrategy
+B. The "Runtime" Power (Dynamic Switching)
+    One of the massive advantages of Strategy over Inheritance is that inheritance is static (fixed at compile time), but composition is dynamic (can change at runtime).
+    An SDE-2 would add Setters to the Robot class so the behavior can change on the fly.
+
+< ------------------------------------------------------------------------------------------------------------------------------->
+    The SDE-2 Critique: "Is Protected Good?"
+    In a rigorous SDE-2 interview, if I asked you "Is protected the best choice here?", the answer is "Ideally, No."
+
+    While protected is convenient, it breaks Encapsulation slightly.
+
+    Coupling: It tightly couples the Child class to the Parent's implementation details.
+
+    Safety: If the Parent class changes the variable name from walkBehavior to locomotionStrategy, all Child classes break.
+
+    3. The "Production Grade" Solution (Best Practice)
+    The "Cleanest" approach is to keep the variables private and force subclasses to use Setters or the Constructor. This separates "State" from "Access".
